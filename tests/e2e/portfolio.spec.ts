@@ -153,3 +153,77 @@ test("keyboard focus follows the primary navigation order", async ({
     page.getByRole("link", { name: "Projects", exact: true }),
   ).toBeFocused();
 });
+
+test("responses carry the security headers", async ({ request }) => {
+  const response = await request.get("/");
+  const headers = response.headers();
+
+  expect(headers["content-security-policy"]).toContain(
+    "frame-ancestors 'none'",
+  );
+  expect(headers["content-security-policy"]).toContain("object-src 'none'");
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["x-frame-options"]).toBe("DENY");
+  expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  expect(headers["permissions-policy"]).toContain("camera=()");
+  expect(headers["x-powered-by"]).toBeUndefined();
+});
+
+test("pages render under the content security policy without violations", async ({
+  page,
+}) => {
+  const violations: string[] = [];
+  page.on("console", (message) => {
+    if (/Content Security Policy/i.test(message.text())) {
+      violations.push(message.text());
+    }
+  });
+
+  for (const route of routes) {
+    await page.goto(route);
+    await expect(page.locator("main")).toBeVisible();
+  }
+
+  expect(violations).toEqual([]);
+});
+
+async function readStructuredData(page: import("@playwright/test").Page) {
+  return page
+    .locator('script[type="application/ld+json"]')
+    .evaluateAll((scripts) =>
+      scripts.map((script) => JSON.parse(script.textContent ?? "null")),
+    );
+}
+
+test("home page describes the person and website", async ({ page }) => {
+  await page.goto("/");
+  const types = (await readStructuredData(page)).map((item) => item["@type"]);
+
+  expect(types).toEqual(expect.arrayContaining(["Person", "WebSite"]));
+});
+
+for (const { slug, cover } of [
+  { slug: "lumiere", cover: "/images/projects/lumiere/poster.jpg" },
+  { slug: "atelier", cover: "/images/projects/atelier/home.jpg" },
+]) {
+  test(`${slug} case study exposes its own social image and article data`, async ({
+    page,
+  }) => {
+    await page.goto(`/projects/${slug}`);
+
+    await expect(page.locator('meta[property="og:type"]')).toHaveAttribute(
+      "content",
+      "article",
+    );
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      new RegExp(`${cover.replaceAll(".", "\\.")}$`),
+    );
+
+    const [article] = await readStructuredData(page);
+    expect(article).toMatchObject({
+      "@type": "TechArticle",
+      url: expect.stringMatching(new RegExp(`/projects/${slug}$`)),
+    });
+  });
+}
