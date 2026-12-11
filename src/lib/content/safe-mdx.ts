@@ -31,6 +31,22 @@ export const rejectUnsafeMdx = () => (tree: Root) => {
           `MDX component "${componentName ?? "anonymous"}" is not allowed.`,
         );
       }
+
+      // Attribute values are not child nodes, so `visit` never reaches them:
+      // reject spreads and `{expression}` values here explicitly.
+      for (const attribute of node.attributes) {
+        if (attribute.type === "mdxJsxExpressionAttribute") {
+          throw new Error(
+            `Unsafe MDX attribute spread on "${componentName}" is not allowed in project content.`,
+          );
+        }
+
+        if (attribute.value !== null && typeof attribute.value === "object") {
+          throw new Error(
+            `Unsafe MDX attribute expression "${attribute.name}" on "${componentName}" is not allowed in project content.`,
+          );
+        }
+      }
     }
   });
 };
