@@ -5,10 +5,11 @@
 Professional portfolio for Eliya Cohen, a Backend Engineer & Development Team Lead. It presents deployed projects through the problems they solve, their architecture, testing strategy, and engineering trade-offs.
 
 - [Live Portfolio](https://eliya-portfolio.vercel.app)
-- [Featured Case Study: Lumière](https://eliya-portfolio.vercel.app/projects/lumiere)
+- [Case Study: Atelier](https://eliya-portfolio.vercel.app/projects/atelier)
+- [Case Study: Lumière](https://eliya-portfolio.vercel.app/projects/lumiere)
 - [GitHub Profile](https://github.com/Eliya25)
 
-![Eliya Cohen portfolio home page showing the hero and featured Lumière project](docs/assets/portfolio-home.png)
+![Eliya Cohen portfolio home page showing the hero and the featured Atelier and Lumière projects](docs/assets/portfolio-home.png)
 
 ## Overview
 
@@ -22,12 +23,21 @@ The portfolio uses the Next.js App Router and primarily renders with React Serve
 - Visual project cards with optional cover, demo, and repository links
 - Case study table of contents with stable, unique heading anchors
 - Light and dark themes
+- Entrance and scroll animations that respect reduced-motion preferences
 - Responsive and accessible layouts
-- SEO metadata, Open Graph image, sitemap, and robots configuration
+- SEO metadata, per-project Open Graph images, schema.org structured data, sitemap, and robots configuration
+- Content Security Policy and other security headers on every route
 - Unit and end-to-end testing
 - GitHub Actions CI validation and Vercel deployment
 
-## Featured Project
+## Featured Projects
+
+### Atelier — Luxury Fashion Store
+
+Atelier is a full-stack store with Stripe Checkout, stock reservation, and an admin area. Row locks, an idempotent webhook, and a tested payment state machine keep stock, orders, and payments consistent when buyers race for the last item.
+
+- [Read the Case Study](https://eliya-portfolio.vercel.app/projects/atelier)
+- [Open the Live Demo](https://atelier-store-silk.vercel.app)
 
 ### Lumière — AI Movie Concierge
 
@@ -45,6 +55,7 @@ Lumière turns natural-language movie preferences into structured recommendation
 - Tailwind CSS
 - MDX
 - Zod
+- GSAP
 - Vitest
 - Playwright with axe-core
 - GitHub Actions
@@ -53,11 +64,15 @@ Lumière turns natural-language movie preferences into structured recommendation
 ## Architecture
 
 - The App Router defines pages, static project routes, and route-specific metadata.
-- Server Components are the default. Client Components are limited to browser-state requirements: the theme toggle and the Next.js error boundary.
+- Server Components are the default. Client Components are limited to browser-only behavior: the theme toggle, the GSAP page animations, and the Next.js error boundary.
+- Animations are opt-in through `data-hero` and `data-reveal` attributes. An inline script enables them only when the visitor has not requested reduced motion, and reveals the content after a short timeout if the animation bundle fails to load.
 - `src/content/projects/*.mdx` is the source of truth for project content.
 - A server-only loader reads each MDX file and validates its frontmatter with Zod.
 - The project index, static parameters, project metadata, and sitemap are derived from the same validated project model.
-- A safe MDX policy rejects imports, exports, JavaScript expressions, and components outside a small allowlist.
+- A safe MDX policy rejects imports, exports, JavaScript expressions (including expression and spread attributes on components), and components outside a small allowlist.
+- The table of contents and the rendered heading anchors are both derived from the parsed MDX tree, so they always agree.
+- Project pages are published as articles with their own cover image for social cards, and carry schema.org `TechArticle` data. The home page describes the owner as a schema.org `Person`.
+- `next.config.ts` sends a Content Security Policy, HSTS, and related security headers on every route. Because pages are statically generated, scripts are allowed inline; external scripts, frames, plugins, and form targets are blocked.
 
 ## Repository Structure
 
@@ -66,9 +81,9 @@ Lumière turns natural-language movie preferences into structured recommendation
 docs/                   Quality documentation and README assets
 public/                 Static project media
 src/app/                App Router pages, metadata, sitemap, and robots
-src/components/         Layout, theme, and project components
+src/components/         Layout, motion, project, SEO, and theme components
 src/content/projects/   MDX project case studies
-src/lib/                Shared profile, metadata, and site configuration
+src/lib/                Shared profile, metadata, structured data, and site configuration
 src/lib/content/        Project schema, loader, anchors, and MDX safety
 tests/e2e/              Playwright journeys and quality checks
 ```
@@ -127,14 +142,16 @@ The Projects index, project route, static parameters, metadata, and sitemap upda
 The quality gates cover:
 
 - ESLint, Prettier, and strict TypeScript checking
-- Vitest tests for schemas, content loading, safe MDX, anchor IDs, and site URLs
+- `pnpm audit` with no known vulnerabilities
+- Vitest tests for schemas, content loading, safe MDX, anchor IDs, structured data, and site URLs
 - Next.js production builds
 - Playwright journeys and internal-link validation
+- Security headers, a Content Security Policy that every route renders under without violations, structured data, and per-project social images
 - axe WCAG A/AA accessibility checks
 - Keyboard focus order and horizontal overflow
 - Responsive coverage at 320px, 375px, 768px, and 1440px
 
-The current repository state passes 21 unit tests and 7 Playwright tests. Counts may change as the project evolves. See the [quality report](docs/quality-report.md) for the latest verified audit, including Lighthouse lab measurements.
+The current repository state passes 30 unit tests and 12 Playwright tests. Counts may change as the project evolves. See the [quality report](docs/quality-report.md) for the latest verified audit, including Lighthouse lab measurements.
 
 ## CI and Deployment
 
