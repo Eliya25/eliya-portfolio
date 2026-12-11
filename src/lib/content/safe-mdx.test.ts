@@ -30,4 +30,21 @@ describe("safe MDX policy", () => {
       compile(source, { remarkPlugins: [rejectUnsafeMdx] }),
     ).rejects.toThrow(/Unsafe MDX node|is not allowed/);
   });
+
+  it.each([
+    [
+      "attribute expressions",
+      '<ProjectFigure src="/image.png" alt={process.env.SECRET} />',
+      /attribute expression "alt"/,
+    ],
+    [
+      "attribute spreads",
+      "<ProjectFigure {...globalThis} />",
+      /attribute spread/,
+    ],
+  ])("rejects %s on approved components", async (_label, source, message) => {
+    await expect(
+      compile(source, { remarkPlugins: [rejectUnsafeMdx] }),
+    ).rejects.toThrow(message);
+  });
 });

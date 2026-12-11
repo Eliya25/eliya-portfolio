@@ -34,10 +34,12 @@ export async function generateMetadata({
     title: project.seo.title ?? project.title,
     description: project.seo.description,
     path: `/projects/${project.slug}`,
-    image:
-      project.slug === "lumiere"
-        ? "/images/projects/lumiere/poster.jpg"
-        : undefined,
+    image: project.coverImage,
+    article: {
+      publishedTime: project.publishedAt,
+      modifiedTime: project.updatedAt,
+      tags: project.technologies,
+    },
   });
 }
 

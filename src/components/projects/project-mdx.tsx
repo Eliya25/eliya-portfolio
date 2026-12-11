@@ -7,12 +7,17 @@ import {
   ProjectFigure,
   ProjectVideo,
 } from "@/components/projects/project-media";
+import { addSectionIds } from "@/lib/content/project-sections";
 import { rejectUnsafeMdx } from "@/lib/content/safe-mdx";
-import { slugifySectionTitle } from "@/lib/content/project-sections";
 
-function SectionHeading({ children }: { children?: ReactNode }) {
-  const title = typeof children === "string" ? children : String(children);
-  const id = slugifySectionTitle(title);
+function SectionHeading({
+  id,
+  children,
+}: {
+  id?: string;
+  children?: ReactNode;
+}) {
+  if (!id) return <h2>{children}</h2>;
 
   return (
     <h2 id={id}>
@@ -26,7 +31,7 @@ function SectionHeading({ children }: { children?: ReactNode }) {
 export async function ProjectMdx({ source }: { source: string }) {
   const { default: Content } = await evaluate(source, {
     ...runtime,
-    remarkPlugins: [rejectUnsafeMdx],
+    remarkPlugins: [rejectUnsafeMdx, addSectionIds],
   });
 
   return (

@@ -15,7 +15,11 @@ export function ProjectCard({
 
   return (
     <article
-      className={`project-card${project.coverImage ? "" : "project-card--no-cover"}`}
+      className={
+        project.coverImage
+          ? "project-card"
+          : "project-card project-card--no-cover"
+      }
       data-reveal
     >
       {project.coverImage ? (

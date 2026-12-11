@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { profile } from "@/lib/profile";
 
 export function SiteHeader() {
   return (
@@ -8,12 +9,9 @@ export function SiteHeader() {
       <div className="site-header-inner shell">
         <div>
           <Link className="site-name" href="/">
-            Eliya Cohen
+            {profile.name}
           </Link>
-          <span className="site-role">
-            {" "}
-            · Backend Engineer &amp; Development Team Lead
-          </span>
+          <span className="site-role"> · {profile.role}</span>
         </div>
         <nav className="header-actions" aria-label="Primary navigation">
           <Link className="site-nav-link" href="/projects">
@@ -24,7 +22,7 @@ export function SiteHeader() {
           </Link>
           <a
             className="site-nav-link header-github"
-            href="https://github.com/Eliya25"
+            href={profile.githubUrl}
             target="_blank"
             rel="noreferrer"
           >
