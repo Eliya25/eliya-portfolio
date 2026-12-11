@@ -2,9 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ProjectCard } from "@/components/projects/project-card";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getAllProjects } from "@/lib/content/projects";
 import { profile, profileLinks, skillGroups } from "@/lib/profile";
 import { createPageMetadata } from "@/lib/metadata";
+import {
+  createPersonStructuredData,
+  createWebsiteStructuredData,
+} from "@/lib/structured-data";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Eliya Cohen — Backend Engineer",
@@ -20,6 +25,8 @@ export default async function Home() {
 
   return (
     <div className="home-page">
+      <JsonLd data={createWebsiteStructuredData()} />
+      <JsonLd data={createPersonStructuredData()} />
       <section className="hero shell" aria-labelledby="hero-title" data-hero>
         <p className="eyebrow">
           Backend engineering · Reliable systems · Clear decisions

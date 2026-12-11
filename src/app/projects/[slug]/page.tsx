@@ -4,9 +4,11 @@ import { notFound } from "next/navigation";
 
 import { CaseStudyToc } from "@/components/projects/case-study-toc";
 import { ProjectMdx } from "@/components/projects/project-mdx";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getAllProjects, getProjectBySlug } from "@/lib/content/projects";
 import { extractProjectSections } from "@/lib/content/project-sections";
 import { createPageMetadata } from "@/lib/metadata";
+import { createProjectStructuredData } from "@/lib/structured-data";
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
@@ -56,6 +58,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   return (
     <article className="content-section shell" id="case-study-top">
+      <JsonLd data={createProjectStructuredData(project)} />
       <Link className="text-link back-link" href="/projects">
         ← All projects
       </Link>
