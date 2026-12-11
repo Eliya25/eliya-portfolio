@@ -1,3 +1,8 @@
 allowBuilds:
   sharp: false
   unrs-resolver: false
+
+# Transitive security fixes until upstream ranges move past the patched versions.
+overrides:
+  source-map-js: ">=1.2.2"
+  vite@>=8.2.0 <8.2.4: ">=8.2.4 <9"
