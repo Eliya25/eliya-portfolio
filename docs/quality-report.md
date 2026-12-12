@@ -10,12 +10,12 @@ Scope: a local production build (`pnpm build && pnpm start`) of the redesign: th
 - Prettier check: passed
 - TypeScript check: passed
 - `pnpm audit`: no known vulnerabilities
-- Vitest: 30 tests passed
+- Vitest: 31 tests passed
 - Next.js production build: passed; all public routes generated
-- Playwright: 14 tests passed in Chromium
-- GitHub Actions: lint, formatting, type-check, unit tests, build, and deterministic E2E
+- Playwright: 15 tests passed in Chromium
+- GitHub Actions: production dependency audit, lint, formatting, type-check, unit tests, build, and deterministic E2E
 
-The Playwright suite covers Home → Projects → Lumière, verified external link targets without navigating to them, important internal-link responses, keyboard focus order, horizontal overflow, axe WCAG A/AA checks in both themes, the request trace finishing its animation, the security headers, rendering every route under the Content Security Policy without a violation, schema.org structured data, and each case study's own Open Graph image.
+The Playwright suite covers Home → Projects → Lumière, verified external link targets without navigating to them, important internal-link responses, keyboard focus order, horizontal overflow, axe WCAG A/AA checks in both themes, the theme toggle's pressed state and persistence, the request trace finishing its animation, the security headers, rendering every route under the Content Security Policy without a violation, schema.org structured data, and each case study's own Open Graph image.
 
 ## Accessibility and responsive review
 
