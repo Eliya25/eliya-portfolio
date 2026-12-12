@@ -29,7 +29,7 @@
     "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/mdast": "^4.0.4",
-    "@types/node": "^20.19.43",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
@@ -40,5 +40,8 @@
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"
   },
-  "packageManager": "pnpm@11.24.0"
+  "packageManager": "pnpm@11.24.0",
+  "engines": {
+    "node": "24.x"
+  }
 }
