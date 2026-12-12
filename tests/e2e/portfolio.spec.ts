@@ -20,45 +20,44 @@ test("Home to Lumière exposes the verified project links", async ({ page }) => 
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "I build backend systems with fundamentals first.",
+      name: "I build backend systems that stay correct under pressure.",
     }),
   ).toBeVisible();
   await expect(
-    page.getByRole("img", {
-      name: "Lumière AI Movie Concierge title framed by cinematic film strips",
+    page.getByRole("figure", {
+      name: /One checkout in Atelier, my store project, step by step/,
     }),
   ).toBeVisible();
 
-  const exploreProjects = page.getByRole("link", { name: "Explore projects" });
-  await expect(exploreProjects).toHaveAttribute("href", "/projects");
-  await Promise.all([page.waitForURL(/\/projects$/), exploreProjects.click()]);
+  const seeProjects = page.getByRole("link", { name: "See my projects" });
+  await expect(seeProjects).toHaveAttribute("href", "/projects");
+  await Promise.all([page.waitForURL(/\/projects$/), seeProjects.click()]);
 
   const projectCard = page
     .getByRole("article")
-    .filter({ hasText: "Lumière — AI Movie Concierge" });
+    .filter({ hasText: "AI Movie Concierge" });
+  await expect(projectCard.locator("img")).toBeVisible();
   await expect(
-    projectCard.getByRole("img", {
-      name: "Lumière AI Movie Concierge title framed by cinematic film strips",
-    }),
+    projectCard.getByText(
+      "Gemini output is validated against a Zod schema before anything uses it",
+    ),
   ).toBeVisible();
   await expect(
-    projectCard.getByRole("link", { name: /^Case study/ }),
+    projectCard.getByRole("link", { name: "Read the case study" }),
   ).toHaveAttribute("href", "/projects/lumiere");
   await expect(
     projectCard.getByRole("link", { name: /Live demo/ }),
   ).toHaveAttribute("href", "https://lumiere-ai-movie-concierge.vercel.app/");
   await expect(
-    projectCard.getByRole("link", { name: /GitHub/ }),
+    projectCard.getByRole("link", { name: /Code on GitHub/ }),
   ).toHaveAttribute(
     "href",
     "https://github.com/Eliya25/lumiere-ai-movie-concierge",
   );
 
-  await page
-    .getByRole("link", {
-      name: "Lumière — AI Movie Concierge",
-      exact: true,
-    })
+  await projectCard
+    .getByRole("heading", { name: /Lumière/ })
+    .getByRole("link")
     .click();
   await expect(page).toHaveURL(/\/projects\/lumiere$/);
 
@@ -227,3 +226,39 @@ for (const { slug, cover } of [
     });
   });
 }
+
+test("the dark theme has no accessibility violations", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+
+  for (const route of routes) {
+    await page.goto(route);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(results.violations).toEqual([]);
+  }
+});
+
+test("the request trace finishes drawing when motion is allowed", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+
+  const bars = page.locator(".trace-bar");
+  await expect(bars).toHaveCount(7);
+  await expect
+    .poll(() =>
+      bars.evaluateAll((elements) =>
+        elements.every((bar) =>
+          bar
+            .getAnimations()
+            .every((animation) => animation.playState === "finished"),
+        ),
+      ),
+    )
+    .toBe(true);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
