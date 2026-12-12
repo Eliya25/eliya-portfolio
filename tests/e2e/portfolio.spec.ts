@@ -1,13 +1,15 @@
+import { readdirSync } from "node:fs";
+import path from "node:path";
+
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const routes = [
-  "/",
-  "/about",
-  "/projects",
-  "/projects/lumiere",
-  "/projects/atelier",
-];
+const projectRoutes = readdirSync(
+  path.join(process.cwd(), "src", "content", "projects"),
+)
+  .filter((fileName) => fileName.endsWith(".mdx"))
+  .map((fileName) => `/projects/${fileName.slice(0, -".mdx".length)}`);
+const routes = ["/", "/about", "/projects", ...projectRoutes];
 const viewports = [
   { name: "mobile-320", width: 320, height: 800 },
   { name: "mobile-375", width: 375, height: 812 },
@@ -226,6 +228,28 @@ for (const { slug, cover } of [
     });
   });
 }
+
+test("the theme toggle reports its state and remembers the choice", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+
+  const toggle = page.getByRole("button", { name: "Dark theme" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+});
 
 test("the dark theme has no accessibility violations", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
