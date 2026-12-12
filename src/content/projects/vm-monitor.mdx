@@ -1,0 +1,144 @@
+---
+slug: vm-monitor
+title: VM Monitor — Server Monitoring With Its Own Storage Engine
+shortDescription: Real-time monitoring for Linux servers, from the agent on each machine to a time-series storage engine I wrote, with alerts that name the process behind a spike.
+problemSummary: A monitoring system must not lose data when it crashes, must not leak private servers through a public demo, and must say what caused a spike, not only that one happened.
+publishedAt: "2026-12-07"
+featured: true
+status: active
+coverImage:
+  src: /images/projects/vm-monitor/host.jpg
+  alt: VM Monitor machine page for a simulated web server, with CPU, memory, swap, load, network and uptime figures above live CPU and memory charts
+  width: 1440
+  height: 900
+technologies:
+  - TypeScript
+  - Node.js
+  - Fastify
+  - PostgreSQL
+  - TimescaleDB
+  - Python
+  - React
+  - Docker
+  - Tailscale
+highlights:
+  - Every acknowledged write survives kill -9, checked by crash tests
+  - PostgreSQL itself keeps demo visitors away from real server data
+  - Alerts name the processes behind a spike, not just the number
+demoUrl: https://vm1.tail0c4f29.ts.net
+seo:
+  title: VM Monitor — Server Monitoring With Its Own Storage Engine
+  description: How VM Monitor stores metrics in a crash-safe LSM engine, isolates a public demo in PostgreSQL, and names the cause of every alert.
+---
+
+## Overview
+
+VM Monitor watches Linux servers in real time. A small agent on each machine reports CPU, memory, disk, network, load, and which processes and containers are using them. A central backend stores the time series, streams them to a live dashboard every five seconds, and sends an alert with its cause to Telegram, email, or Discord.
+
+The metrics live in a storage engine I wrote for this project: an LSM tree with a compressed time-series layer, served over TCP. It replaced TimescaleDB in production after a side-by-side comparison.
+
+The public demo runs on a home lab VM and shows simulated servers, so it can occasionally be offline.
+
+<ProjectFigure
+  src="/images/projects/vm-monitor/overview.jpg"
+  alt="VM Monitor overview with three simulated servers, each showing CPU, memory and disk gauges and a CPU sparkline"
+  width="1440"
+  height="560"
+  caption="The overview in the public demo: three simulated servers, updated live over a WebSocket."
+/>
+
+## Problem
+
+Monitoring is only useful if it can be trusted at the moment something goes wrong. That sets three requirements that pull against an easy design.
+
+- **No acknowledged data may disappear**, even if the process holding it is killed mid-write.
+- **The dashboard is public, the servers are private.** Anyone can open the demo, and nothing they do may return the owner's real machines.
+- **An alert has to explain itself.** "CPU 98%" sends someone hunting; "CPU 98.7%, top: stress +96.4% CPU" tells them where to look.
+
+## Solution
+
+The system is split by who owns each fact. The agent owns collection and keeps unsent samples in a bounded spool until the backend acknowledges them. The backend owns validation, authentication, and alert state. The storage engine owns durability of the metrics, and PostgreSQL owns users, hosts, rules, and the boundary between workspaces.
+
+Each of those owners enforces its rule itself rather than trusting the layer above it. The engine does not acknowledge a write before it is in the log; PostgreSQL does not return another workspace's rows even if the API asks for them.
+
+## Architecture
+
+- **Agent:** Python with psutil and the Docker SDK, run by a hardened systemd unit. It pushes a sample every five seconds to the ingest port, over the private tailnet from other machines.
+- **Contract:** a JSON Schema shared by the agent and the backend, tested from both sides.
+- **Backend:** Node.js and TypeScript on Fastify, with plain SQL through `pg`. Ingest listens on its own port, separate from the dashboard, REST API, and WebSocket.
+- **Storage engine:** TypeScript with no runtime dependencies, reached over a binary TCP protocol behind a `MetricsStore` interface.
+- **Dashboard:** React, TanStack Query, and uPlot, in English and Hebrew.
+- **Deployment:** Docker Compose on one small VM. Tailscale Funnel publishes only the dashboard port over HTTPS, so no router port is opened.
+
+## A storage engine that survives kill -9
+
+Every write is appended to a write-ahead log as `[length][crc32][payload]`. With the default policy it is synced to disk before it is acknowledged. Writes that arrive during a sync share the next one (group commit). After a crash, replay reads records up to the first one that is cut short or fails its checksum, which can only be the tail of a write that was never acknowledged, truncates there, and continues.
+
+Behind the log, a memtable flushes into immutable SSTables with Bloom filters and a sparse index. The list of live files is a MANIFEST that is replaced atomically: write a temporary file, sync it, rename it, sync the directory. A file is deleted only after a MANIFEST without it is durable, so a flush or compaction cut short leaves nothing half-visible.
+
+The engine is tested the way it can fail:
+
+- **Property-based tests** compare it against a plain `Map` model, with flushes, compactions, restarts, and crashes inside the random sequences.
+- **WAL fuzzing** flips bits, truncates, and writes garbage; replay must return exactly the undamaged prefix.
+- **Crash tests** kill a writing process and the TCP server with `SIGKILL` during flushes and compactions, then check that every acknowledged write is still there.
+
+## A time-series layer shaped by the questions
+
+Keys start with the data class and the workspace, then the host, metric, and time, so a workspace is one contiguous key range and a time range of a series is a key range. Raw points are stored as Gorilla-style compressed chunks, and every new point updates its one-minute and one-hour rollups in the same atomic write. Averages over any range are therefore exact, and long ranges never read raw data.
+
+SSTables are split by time partition, so retention never rewrites data: a partition past its retention is deleted file by file. A re-sent timestamp is a duplicate and changes nothing, which makes an agent's retry harmless.
+
+## Measured against TimescaleDB
+
+The switch-over ran in a dual mode that wrote to both stores while a comparison tool checked every dashboard read on both. On seven days of data for three hosts (363,120 samples), with the same calls the dashboard makes:
+
+- **Reads:** the latest sample took 0.09 ms at the median against 44 ms; 24 hours of top processes took 10 ms against 120 ms.
+- **Writes:** a bulk load of 7,671 samples per second against 2,956.
+- **Disk:** 58.9 MB against 173 MB for compressed TimescaleDB.
+
+The comparison is written up with its limits. The engine answers exactly this product's questions and has none of PostgreSQL's generality, the slow TimescaleDB "latest" query probably comes from the security view in front of it, and smooth simulated data compresses better than real data. Users, hosts, rules, and sessions stay in PostgreSQL.
+
+On the production VM, a load test of 100 simulated agents ran at 5.7 ms median and 11.8 ms p99 per request, using 4% of a core, and a burst ceiling of about 3,800 samples per second lost no request. The bottleneck is named: the engine's single writer re-encoding compressed chunks.
+
+## Keeping the public demo away from private data
+
+Every API query runs in a transaction scoped to the session's workspace with `SET LOCAL`. PostgreSQL enforces the scope: row-level security on regular tables, and `security_barrier` views with `CHECK OPTION` on the time-series tables, because TimescaleDB compression cannot run on a table with row security.
+
+The backend connects with a role that owns no table, so it cannot bypass either mechanism. It also cannot create users or workspaces, so no code path from the internet creates an admin. The isolation tests check the boundary in SQL as well as through the API, and a script attacks the public URL and must pass: the demo lists only simulated hosts, gets `404` for real ones, and `403` for every management action.
+
+## Alerts that name the cause
+
+Each rule, host, and subject moves through `OK`, `PENDING`, and `FIRING` as rows in PostgreSQL, so a restart keeps a pending timer and never fires the same alert twice. Firing records the event and queues one delivery per channel in the same transaction, and a unique index makes a duplicate message impossible. CPU, memory, swap, and load are averaged over the last 30 seconds, so one noisy sample neither starts nor ends an alert.
+
+When a CPU or memory alert fires, each process group is averaged over the alert window and the ten minutes before it, and the top three risers go into the message. The dashboard does the same in reverse: clicking a point on a chart shows which processes were busy at that moment.
+
+<ProjectFigure
+  src="/images/projects/vm-monitor/processes.jpg"
+  alt="Who is using what table for a simulated web server, listing node, nginx, dockerd and systemd with their user, container, average and peak CPU and memory"
+  width="1440"
+  height="360"
+  caption="The Who is using what table, which also lists the processes behind any point clicked on a chart."
+/>
+
+## Operations
+
+Production containers are read-only, run unprivileged, and drop all capabilities, which a CI job checks on the running stack. Notification secrets are encrypted with AES-256-GCM under a key kept outside the database, so a dump never contains a working bot token.
+
+Nightly backups combine a PostgreSQL dump with an engine checkpoint: under the MANIFEST lock, every live SSTable is hard-linked into a snapshot, which is instant and stays valid after compaction removes the original. Backups are copied to a second machine, and a restore drill compares a fingerprint of the restored copy with the live data at the same instant.
+
+## Testing and CI
+
+Separate GitHub Actions workflows cover the agent, the backend against a real database, the dashboard, and the storage engine. The backend runs its whole suite against both storage implementations. A security workflow scans the full git history for secrets and audits npm and Python dependencies, and an images workflow builds the containers, starts the stack, and runs the backup and restore drill.
+
+## Trade-offs
+
+- **A custom engine instead of a database.** It is faster and smaller for these queries, but it has no replication, no SQL, no secondary indexes, and none of TimescaleDB's years of production use.
+- **One writer.** Applying writes one at a time keeps the engine simple to reason about, and caps its write rate: about 2,000 samples per second in the benchmark, far above this project's load.
+- **Two isolation mechanisms.** Row-level security and security views give the same guarantee, at the cost of two things to test instead of one.
+- **Top-N processes only.** Agents report the busiest processes per sample, which understates small processes but never the one that caused a spike.
+
+## Lessons learned
+
+The project was built in phases, each ending with a definition of done checked on two real machines, and 26 decisions are recorded with their reasons and costs. Writing the cost down next to each decision kept the trade-offs honest, and it is why the benchmarks say where the comparison is unfair.
+
+The same rule applied to operations: a backup nobody has restored is a hope, so the backup only counts once the restore drill produces an empty diff.

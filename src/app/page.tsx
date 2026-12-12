@@ -73,8 +73,8 @@ export default async function Home() {
         <div className="section-heading">
           <h2 id="featured-title">Selected work</h2>
           <p className="section-note">
-            Two deployed systems, each written up as a case study: the problem,
-            the design, and the trade-offs.
+            Deployed systems, each written up as a case study: the problem, the
+            design, and the trade-offs.
           </p>
         </div>
         <div className="project-list">

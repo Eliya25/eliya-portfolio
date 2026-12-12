@@ -206,6 +206,7 @@ test("home page describes the person and website", async ({ page }) => {
 for (const { slug, cover } of [
   { slug: "lumiere", cover: "/images/projects/lumiere/poster.jpg" },
   { slug: "atelier", cover: "/images/projects/atelier/home.jpg" },
+  { slug: "vm-monitor", cover: "/images/projects/vm-monitor/host.jpg" },
 ]) {
   test(`${slug} case study exposes its own social image and article data`, async ({
     page,
