@@ -20,6 +20,10 @@ technologies:
   - LangChain
   - TMDB
   - Zod
+highlights:
+  - Gemini output is validated against a Zod schema before anything uses it
+  - Each movie is enriched on its own, so one failed lookup never fails the response
+  - Rate limiting and caching run before any paid provider call
 repositoryUrl: https://github.com/Eliya25/lumiere-ai-movie-concierge
 demoUrl: https://lumiere-ai-movie-concierge.vercel.app/
 seo:
