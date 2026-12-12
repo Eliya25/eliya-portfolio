@@ -91,7 +91,7 @@ tests/e2e/              Playwright journeys and quality checks
 
 ## Getting Started
 
-The repository declares pnpm `11.24.0` as its package manager.
+The repository declares pnpm `11.24.0` as its package manager and Node.js 24 as its runtime. [`.nvmrc`](.nvmrc) is the single source for the Node version: CI reads it, and `engines` in `package.json` tells Vercel the same major version.
 
 ```bash
 git clone https://github.com/Eliya25/eliya-portfolio.git
@@ -148,15 +148,18 @@ The quality gates cover:
 - Next.js production builds
 - Playwright journeys and internal-link validation
 - Security headers, a Content Security Policy that every route renders under without violations, structured data, and per-project social images
-- axe WCAG A/AA accessibility checks in the light and dark themes
+- axe WCAG A/AA accessibility checks in the light and dark themes, on every project the content folder holds
+- The theme toggle exposes its state with `aria-pressed` and remembers the choice
 - Keyboard focus order and horizontal overflow
 - Responsive coverage at 320px, 375px, 768px, and 1440px
 
-The current repository state passes 30 unit tests and 14 Playwright tests. Counts may change as the project evolves. See the [quality report](docs/quality-report.md) for the latest verified audit, including Lighthouse lab measurements.
+The current repository state passes 31 unit tests and 15 Playwright tests. Counts may change as the project evolves. See the [quality report](docs/quality-report.md) for the latest verified audit, including Lighthouse lab measurements.
 
 ## CI and Deployment
 
-The [CI workflow](.github/workflows/ci.yml) runs dependency installation, linting, formatting checks, TypeScript checks, unit tests, a production build, Chromium installation, and deterministic Playwright E2E tests.
+The [CI workflow](.github/workflows/ci.yml) runs dependency installation, an audit of production dependencies that fails on high or critical advisories, linting, formatting checks, TypeScript checks, unit tests, a production build, Chromium installation, and deterministic Playwright E2E tests.
+
+[Dependabot](.github/dependabot.yml) opens weekly pull requests for npm packages and GitHub Actions, with minor and patch updates grouped into one pull request.
 
 Vercel is connected to GitHub and publishes the portfolio independently of the CI workflow. `NEXT_PUBLIC_SITE_URL` supplies the production origin used for absolute canonical, Open Graph, sitemap, and robots URLs. GitHub Actions validates the repository; it does not promote or approve production releases.
 
