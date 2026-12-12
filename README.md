@@ -20,10 +20,11 @@ The portfolio uses the Next.js App Router and primarily renders with React Serve
 - Home, Projects, About, and project detail pages
 - MDX engineering case studies with Zod-validated metadata
 - Static project generation from a shared content source
-- Visual project cards with optional cover, demo, and repository links
+- A home page built around a request trace of an Atelier checkout, showing which component owns each step
+- Project rows with a cover image, the decisions that keep each system correct, and demo and repository links
 - Case study table of contents with stable, unique heading anchors
 - Light and dark themes
-- Entrance and scroll animations that respect reduced-motion preferences
+- One CSS-only animation, the trace drawing itself on load, disabled for reduced-motion preferences
 - Responsive and accessible layouts
 - SEO metadata, per-project Open Graph images, schema.org structured data, sitemap, and robots configuration
 - Content Security Policy and other security headers on every route
@@ -55,7 +56,6 @@ Lumière turns natural-language movie preferences into structured recommendation
 - Tailwind CSS
 - MDX
 - Zod
-- GSAP
 - Vitest
 - Playwright with axe-core
 - GitHub Actions
@@ -64,8 +64,9 @@ Lumière turns natural-language movie preferences into structured recommendation
 ## Architecture
 
 - The App Router defines pages, static project routes, and route-specific metadata.
-- Server Components are the default. Client Components are limited to browser-only behavior: the theme toggle, the GSAP page animations, and the Next.js error boundary.
-- Animations are opt-in through `data-hero` and `data-reveal` attributes. An inline script enables them only when the visitor has not requested reduced motion, and reveals the content after a short timeout if the animation bundle fails to load.
+- Server Components are the default. Client Components are limited to browser-only behavior: the theme toggle and the Next.js error boundary. The page ships no animation library.
+- The design uses Archivo, with its width axis for headings, and IBM Plex Mono only for technical detail. Each kind of component in a request (app, Postgres, external service, waiting) has its own colour, which carries meaning in the trace and is not used as decoration.
+- Project frontmatter can list up to three `highlights`: the decisions that keep the system correct, shown on project cards and case study pages.
 - `src/content/projects/*.mdx` is the source of truth for project content.
 - A server-only loader reads each MDX file and validates its frontmatter with Zod.
 - The project index, static parameters, project metadata, and sitemap are derived from the same validated project model.
@@ -81,7 +82,7 @@ Lumière turns natural-language movie preferences into structured recommendation
 docs/                   Quality documentation and README assets
 public/                 Static project media
 src/app/                App Router pages, metadata, sitemap, and robots
-src/components/         Layout, motion, project, SEO, and theme components
+src/components/         Home, layout, project, SEO, and theme components
 src/content/projects/   MDX project case studies
 src/lib/                Shared profile, metadata, structured data, and site configuration
 src/lib/content/        Project schema, loader, anchors, and MDX safety
@@ -147,11 +148,11 @@ The quality gates cover:
 - Next.js production builds
 - Playwright journeys and internal-link validation
 - Security headers, a Content Security Policy that every route renders under without violations, structured data, and per-project social images
-- axe WCAG A/AA accessibility checks
+- axe WCAG A/AA accessibility checks in the light and dark themes
 - Keyboard focus order and horizontal overflow
 - Responsive coverage at 320px, 375px, 768px, and 1440px
 
-The current repository state passes 30 unit tests and 12 Playwright tests. Counts may change as the project evolves. See the [quality report](docs/quality-report.md) for the latest verified audit, including Lighthouse lab measurements.
+The current repository state passes 30 unit tests and 14 Playwright tests. Counts may change as the project evolves. See the [quality report](docs/quality-report.md) for the latest verified audit, including Lighthouse lab measurements.
 
 ## CI and Deployment
 
