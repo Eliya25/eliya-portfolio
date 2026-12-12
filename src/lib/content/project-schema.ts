@@ -38,6 +38,11 @@ export const projectSchema = z
     featured: z.boolean(),
     status: z.enum(["active", "completed", "archived"]).optional(),
     technologies: z.array(z.string().trim().min(1)).min(1),
+    highlights: z
+      .array(z.string().trim().min(1).max(90))
+      .min(1)
+      .max(3)
+      .optional(),
     repositoryUrl: httpsUrlSchema.optional(),
     demoUrl: httpsUrlSchema.optional(),
     coverImage: projectImageSchema.optional(),
