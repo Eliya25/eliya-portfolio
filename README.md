@@ -5,11 +5,12 @@
 Professional portfolio for Eliya Cohen, a Backend Engineer & Development Team Lead. It presents deployed projects through the problems they solve, their architecture, testing strategy, and engineering trade-offs.
 
 - [Live Portfolio](https://eliya-portfolio.vercel.app)
+- [Case Study: VM Monitor](https://eliya-portfolio.vercel.app/projects/vm-monitor)
 - [Case Study: Atelier](https://eliya-portfolio.vercel.app/projects/atelier)
 - [Case Study: Lumière](https://eliya-portfolio.vercel.app/projects/lumiere)
 - [GitHub Profile](https://github.com/Eliya25)
 
-![Eliya Cohen portfolio home page showing the hero and the featured Atelier and Lumière projects](docs/assets/portfolio-home.png)
+![Eliya Cohen portfolio home page showing the hero and the request trace](docs/assets/portfolio-home.png)
 
 ## Overview
 
@@ -32,6 +33,13 @@ The portfolio uses the Next.js App Router and primarily renders with React Serve
 - GitHub Actions CI validation and Vercel deployment
 
 ## Featured Projects
+
+### VM Monitor — Server Monitoring With Its Own Storage Engine
+
+VM Monitor watches Linux servers in real time, from a Python agent on each machine to a TypeScript LSM storage engine with a compressed time-series layer. The engine survives `kill -9` without losing an acknowledged write, PostgreSQL keeps the public demo away from private servers, and alerts name the processes behind a spike.
+
+- [Read the Case Study](https://eliya-portfolio.vercel.app/projects/vm-monitor)
+- [Open the Live Demo](https://vm1.tail0c4f29.ts.net) (a home lab VM with simulated servers; it may occasionally be offline)
 
 ### Atelier — Luxury Fashion Store
 
