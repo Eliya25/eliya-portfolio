@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -62,8 +63,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       <Link className="text-link back-link" href="/projects">
         ← All projects
       </Link>
-      <header className="project-header" data-hero>
-        <p className="eyebrow">Project overview</p>
+      <header className="project-header">
         <h1 className="page-title">{project.title}</h1>
         <p className="page-intro">{project.shortDescription}</p>
         <div className="project-actions">
@@ -74,12 +74,14 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               target="_blank"
               rel="noreferrer"
             >
-              GitHub <span aria-hidden="true">↗</span>
+              Code on GitHub <span aria-hidden="true">↗</span>
             </a>
           ) : null}
           {project.demoUrl ? (
             <a
-              className="button button-secondary"
+              className={
+                project.repositoryUrl ? "button button-secondary" : "button"
+              }
               href={project.demoUrl}
               target="_blank"
               rel="noreferrer"
@@ -89,22 +91,45 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           ) : null}
         </div>
       </header>
-      <div className="project-facts" aria-label="Project details" data-reveal>
+      {project.coverImage ? (
+        <Image
+          className="project-cover"
+          src={project.coverImage.src}
+          alt={project.coverImage.alt}
+          width={project.coverImage.width}
+          height={project.coverImage.height}
+          sizes="(max-width: 72rem) calc(100vw - 2rem), 72rem"
+          priority
+        />
+      ) : null}
+      <dl className="project-facts">
         <div>
-          <span>Problem</span>
-          <p>{project.problemSummary}</p>
+          <dt>The problem</dt>
+          <dd>{project.problemSummary}</dd>
         </div>
+        {project.highlights ? (
+          <div>
+            <dt>What keeps it correct</dt>
+            <dd>
+              <ul>
+                {project.highlights.map((highlight) => (
+                  <li key={highlight}>{highlight}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        ) : null}
         <div>
-          <span>Stack</span>
-          <p>{project.technologies.join(", ")}</p>
+          <dt>Built with</dt>
+          <dd>{project.technologies.join(", ")}</dd>
         </div>
-      </div>
+      </dl>
       <div className="case-study-layout">
         <CaseStudyToc sections={sections} />
         <div className="prose case-study-content">
           <ProjectMdx source={body} />
           <a className="text-link back-to-top" href="#case-study-top">
-            Back to top ↑
+            Back to top
           </a>
         </div>
       </div>

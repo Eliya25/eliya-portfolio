@@ -13,8 +13,7 @@ export const metadata: Metadata = createPageMetadata({
 export default function AboutPage() {
   return (
     <div className="content-section shell about-page">
-      <header className="about-intro" data-hero>
-        <p className="eyebrow">About</p>
+      <header className="about-intro">
         <h1 className="page-title">
           I care about how systems work, not only how they are assembled.
         </h1>
@@ -38,14 +37,10 @@ export default function AboutPage() {
         </div>
       </header>
 
-      <section
-        className="about-section"
-        aria-labelledby="experience-title"
-        data-reveal
-      >
+      <section className="about-section" aria-labelledby="experience-title">
         <div className="about-section-heading">
-          <p className="eyebrow">Experience</p>
-          <h2 id="experience-title">{profile.role}</h2>
+          <h2 id="experience-title">Experience</h2>
+          <p>{profile.role}</p>
         </div>
         <ul className="responsibility-list">
           {profile.experience.map((responsibility) => (
@@ -54,16 +49,12 @@ export default function AboutPage() {
         </ul>
       </section>
 
-      <section
-        className="about-section"
-        aria-labelledby="education-title"
-        data-reveal
-      >
+      <section className="about-section" aria-labelledby="education-title">
         <div className="about-section-heading">
-          <p className="eyebrow">Education</p>
-          <h2 id="education-title">{profile.education.degree}</h2>
+          <h2 id="education-title">Education</h2>
         </div>
         <div className="education-details">
+          <p className="education-degree">{profile.education.degree}</p>
           <p>{profile.education.institution}</p>
           <p>{profile.education.period}</p>
         </div>

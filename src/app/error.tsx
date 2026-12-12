@@ -13,11 +13,12 @@ export default function ErrorPage({
     console.error(error);
   }, [error]);
   return (
-    <section className="hero shell" aria-labelledby="error-title">
-      <p className="eyebrow">Unexpected error</p>
-      <h1 id="error-title">Something went wrong.</h1>
-      <p className="hero-copy">
-        The page could not be loaded. Please try again.
+    <section className="status-page shell" aria-labelledby="error-title">
+      <h1 id="error-title" className="page-title">
+        Something went wrong.
+      </h1>
+      <p className="page-intro">
+        The page failed to load. Trying again usually fixes it.
       </p>
       <button className="button" type="button" onClick={reset}>
         Try again

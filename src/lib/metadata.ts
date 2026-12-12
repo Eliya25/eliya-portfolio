@@ -11,7 +11,7 @@ export type SocialImage = {
 
 export const defaultSocialImage: SocialImage = {
   src: "/opengraph-image",
-  alt: "Eliya Cohen — Backend Engineer portfolio",
+  alt: "Eliya Cohen, backend engineer: I build backend systems that stay correct under pressure",
   width: 1200,
   height: 630,
 };
