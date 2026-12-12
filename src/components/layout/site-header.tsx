@@ -7,11 +7,11 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="site-header-inner shell">
-        <div>
+        <div className="site-identity">
           <Link className="site-name" href="/">
             {profile.name}
           </Link>
-          <span className="site-role"> · {profile.role}</span>
+          <span className="site-role">{profile.role}</span>
         </div>
         <nav className="header-actions" aria-label="Primary navigation">
           <Link className="site-nav-link" href="/projects">

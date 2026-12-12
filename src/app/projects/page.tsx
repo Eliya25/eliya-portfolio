@@ -16,8 +16,7 @@ export default async function ProjectsPage() {
 
   return (
     <section className="content-section shell" aria-labelledby="projects-title">
-      <header data-hero>
-        <p className="eyebrow">Selected work</p>
+      <header className="page-header">
         <h1 id="projects-title" className="page-title">
           Projects
         </h1>
@@ -26,9 +25,13 @@ export default async function ProjectsPage() {
           architecture, and the trade-offs behind their implementation.
         </p>
       </header>
-      <div className="project-grid">
-        {projects.map((project) => (
-          <ProjectCard project={project} key={project.slug} />
+      <div className="project-list">
+        {projects.map((project, index) => (
+          <ProjectCard
+            project={project}
+            priority={index === 0}
+            key={project.slug}
+          />
         ))}
       </div>
     </section>
