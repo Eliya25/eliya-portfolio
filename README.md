@@ -39,7 +39,7 @@ The portfolio uses the Next.js App Router and primarily renders with React Serve
 VM Monitor watches Linux servers in real time, from a Python agent on each machine to a TypeScript LSM storage engine with a compressed time-series layer. The engine survives `kill -9` without losing an acknowledged write, PostgreSQL keeps the public demo away from private servers, and alerts name the processes behind a spike.
 
 - [Read the Case Study](https://eliya-portfolio.vercel.app/projects/vm-monitor)
-- [Open the Live Demo](https://vm1.tail0c4f29.ts.net) (a home lab VM with simulated servers; it may occasionally be offline)
+- [Open the Live Demo](https://vm1.tail0c4f29.ts.net) (a preview with simulated servers; VM Monitor is self-hosted, so each user runs it on their own VM)
 
 ### Atelier — Luxury Fashion Store
 

@@ -37,7 +37,7 @@ VM Monitor watches Linux servers in real time. A small agent on each machine rep
 
 The metrics live in a storage engine I wrote for this project: an LSM tree with a compressed time-series layer, served over TCP. It replaced TimescaleDB in production after a side-by-side comparison.
 
-The public demo runs on a home lab VM and shows simulated servers, so it can occasionally be offline.
+VM Monitor is self-hosted. Anyone who wants to monitor their own servers runs their own copy on their own VM with Docker Compose and installs the agent on each machine; nobody connects their machines to mine. The public demo is a preview with simulated servers on my home lab VM, so whether it is up or not has no effect on anyone's own installation.
 
 <ProjectFigure
   src="/images/projects/vm-monitor/overview.jpg"
@@ -68,7 +68,7 @@ Each of those owners enforces its rule itself rather than trusting the layer abo
 - **Backend:** Node.js and TypeScript on Fastify, with plain SQL through `pg`. Ingest listens on its own port, separate from the dashboard, REST API, and WebSocket.
 - **Storage engine:** TypeScript with no runtime dependencies, reached over a binary TCP protocol behind a `MetricsStore` interface.
 - **Dashboard:** React, TanStack Query, and uPlot, in English and Hebrew.
-- **Deployment:** Docker Compose on one small VM. Tailscale Funnel publishes only the dashboard port over HTTPS, so no router port is opened.
+- **Deployment:** Docker Compose on one small VM, so each installation is one `docker compose up` on the owner's machine. Tailscale Funnel publishes only the dashboard port over HTTPS, so no router port is opened.
 
 ## A storage engine that survives kill -9
 
