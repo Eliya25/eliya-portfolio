@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { CaseStudyToc } from "@/components/projects/case-study-toc";
 import { ProjectMdx } from "@/components/projects/project-mdx";
 import { JsonLd } from "@/components/seo/json-ld";
+import { ExternalLink } from "@/components/ui/external-link";
 import { getAllProjects, getProjectBySlug } from "@/lib/content/projects";
 import { extractProjectSections } from "@/lib/content/project-sections";
 import { createPageMetadata } from "@/lib/metadata";
@@ -68,26 +69,19 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         <p className="page-intro">{project.shortDescription}</p>
         <div className="project-actions">
           {project.repositoryUrl ? (
-            <a
-              className="button"
-              href={project.repositoryUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Code on GitHub <span aria-hidden="true">↗</span>
-            </a>
+            <ExternalLink className="button" href={project.repositoryUrl}>
+              Code on GitHub
+            </ExternalLink>
           ) : null}
           {project.demoUrl ? (
-            <a
+            <ExternalLink
               className={
                 project.repositoryUrl ? "button button-secondary" : "button"
               }
               href={project.demoUrl}
-              target="_blank"
-              rel="noreferrer"
             >
-              Live demo <span aria-hidden="true">↗</span>
-            </a>
+              Live demo
+            </ExternalLink>
           ) : null}
         </div>
       </header>

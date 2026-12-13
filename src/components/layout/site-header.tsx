@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { ExternalLink } from "@/components/ui/external-link";
 import { profile } from "@/lib/profile";
 
 export function SiteHeader() {
@@ -20,14 +21,12 @@ export function SiteHeader() {
           <Link className="site-nav-link" href="/about">
             About
           </Link>
-          <a
+          <ExternalLink
             className="site-nav-link header-github"
             href={profile.githubUrl}
-            target="_blank"
-            rel="noreferrer"
           >
-            GitHub <span aria-hidden="true">↗</span>
-          </a>
+            GitHub
+          </ExternalLink>
           <ThemeToggle />
         </nav>
       </div>
