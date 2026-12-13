@@ -1,3 +1,4 @@
+import { ExternalLink } from "@/components/ui/external-link";
 import { profile, profileLinks } from "@/lib/profile";
 
 export function SiteFooter() {
@@ -9,15 +10,9 @@ export function SiteFooter() {
         </span>
         <div className="site-footer-links">
           {profileLinks.map((link) => (
-            <a
-              href={link.href}
-              target="_blank"
-              rel="noreferrer"
-              key={link.label}
-            >
-              {link.label} <span aria-hidden="true">↗</span>
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
+            <ExternalLink href={link.href} key={link.label}>
+              {link.label}
+            </ExternalLink>
           ))}
         </div>
       </div>

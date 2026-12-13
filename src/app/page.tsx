@@ -4,6 +4,7 @@ import Link from "next/link";
 import { RequestTrace } from "@/components/home/request-trace";
 import { ProjectCard } from "@/components/projects/project-card";
 import { JsonLd } from "@/components/seo/json-ld";
+import { ExternalLink } from "@/components/ui/external-link";
 import { getAllProjects } from "@/lib/content/projects";
 import { createPageMetadata } from "@/lib/metadata";
 import { profile, profileLinks, skillGroups } from "@/lib/profile";
@@ -133,16 +134,13 @@ export default async function Home() {
               Email me
             </a>
             {profileLinks.map((link) => (
-              <a
+              <ExternalLink
                 className="text-link"
                 href={link.href}
-                target="_blank"
-                rel="noreferrer"
                 key={link.label}
               >
-                {link.label} <span aria-hidden="true">↗</span>
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
+                {link.label}
+              </ExternalLink>
             ))}
           </div>
         </div>

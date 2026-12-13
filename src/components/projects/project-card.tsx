@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { ExternalLink } from "@/components/ui/external-link";
 import type { Project } from "@/lib/content/project-schema";
 
 export function ProjectCard({
@@ -70,26 +71,14 @@ export function ProjectCard({
             Read the case study
           </Link>
           {project.demoUrl ? (
-            <a
-              className="text-link"
-              href={project.demoUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Live demo <span aria-hidden="true">↗</span>
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
+            <ExternalLink className="text-link" href={project.demoUrl}>
+              Live demo
+            </ExternalLink>
           ) : null}
           {project.repositoryUrl ? (
-            <a
-              className="text-link"
-              href={project.repositoryUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Code on GitHub <span aria-hidden="true">↗</span>
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
+            <ExternalLink className="text-link" href={project.repositoryUrl}>
+              Code on GitHub
+            </ExternalLink>
           ) : null}
         </div>
       </div>

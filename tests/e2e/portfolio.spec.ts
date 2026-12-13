@@ -155,6 +155,21 @@ test("keyboard focus follows the primary navigation order", async ({
   ).toBeFocused();
 });
 
+test("every link that opens a new tab says so to screen readers", async ({
+  page,
+}) => {
+  for (const route of routes) {
+    await page.goto(route);
+    const newTabLinks = page.locator('a[target="_blank"]');
+    expect(await newTabLinks.count()).toBeGreaterThan(0);
+
+    for (const link of await newTabLinks.all()) {
+      await expect(link).toHaveAccessibleName(/\(opens in a new tab\)$/);
+      await expect(link).toHaveAttribute("rel", /noreferrer/);
+    }
+  }
+});
+
 test("responses carry the security headers", async ({ request }) => {
   const response = await request.get("/");
   const headers = response.headers();
