@@ -1,0 +1,98 @@
+---
+slug: llm-arena
+title: LLM Arena — Side-by-Side Model Comparison
+shortDescription: Send one prompt to up to three AI models, watch their answers stream side by side, and vote for the best one. Votes from real, server-measured answers build the leaderboards.
+problemSummary: A model comparison is only worth something if the numbers behind it can be trusted, even when streams stall, retries race each other, and the browser closes mid-answer.
+publishedAt: "2026-08-29"
+featured: true
+status: completed
+technologies:
+  - Next.js
+  - TypeScript
+  - PostgreSQL
+  - Prisma
+  - Server-Sent Events
+  - OpenRouter
+  - Clerk
+  - Arcjet
+  - PostHog
+  - Vitest
+highlights:
+  - Each model streams on its own request, so one slow lane never blocks the others
+  - The server measures and stores every answer; the browser cannot submit results
+  - A database trigger stops an old retry from overwriting a newer one
+repositoryUrl: https://github.com/Eliya25/llm-arena
+seo:
+  title: LLM Arena — Side-by-Side Model Comparison
+  description: How LLM Arena streams three AI models in parallel, keeps answers and metrics server-authoritative, and makes retries safe with attempt-scoped database rules.
+---
+
+## Overview
+
+LLM Arena sends one prompt to up to three free AI models at the same time, streams their answers into separate lanes, and lets the user vote for the best response. The votes, together with metrics the server measured itself, feed a global leaderboard and a personal one.
+
+The first version proved the product. The second version was spent on the backend: trust boundaries, concurrency, failure handling, observability, data lifecycle, database performance and delivery. Every one of those decisions is recorded as an architecture decision record in the repository.
+
+## Problem
+
+A leaderboard is only as honest as its inputs. If the browser reports how fast a model answered, or what it said, anyone can submit a better number. If a retry and the original stream both write to the same answer, the stored result depends on which one finished last. If one provider is slow, a single combined stream makes every model look slow.
+
+Free models make all of this worse. They are often busy, sometimes take close to a minute to send a first token, and can stop in the middle of an answer. The system had to stay correct under exactly those conditions.
+
+## Solution
+
+Each model gets its own HTTP request and Server-Sent Events stream. The server claims the thread, turn and answer row in the database before it calls the provider, reads the upstream stream itself, records checkpoints along the way, and finishes by sending the browser one authoritative frame with what was actually stored.
+
+The browser can show live estimates while tokens arrive, but every number that stays on screen, and every number the leaderboard counts, was read back from the database.
+
+## Architecture
+
+- **Streaming:** one request and one SSE stream per model lane. A failed lane is shown as failed with a retry button, while the other lanes keep going.
+- **Server-authoritative answers:** the route handler owns the upstream stream, measures time to first token, token counts and speed, and persists them. A generation can finish even if the browser disconnects.
+- **Data:** PostgreSQL through Prisma 7. One model has one answer row per turn, enforced by a unique constraint on turn and model.
+- **Identity and protection:** Clerk owns sign-in. Every mutation checks ownership on the server. Arcjet applies separate rate limits to model inference, writes and anonymous public reads.
+- **Observability:** structured logs carry request, thread, turn, message, model and attempt IDs. PostHog receives product events and model measurements, and an analytics failure never fails a generation.
+
+## Safe retries
+
+A retry does not create a new answer. It increments an `attempt` number on the same row and resets it, and every later write names the attempt it belongs to. A stream from an older attempt that is still running somewhere therefore updates nothing.
+
+This rule is enforced by a PostgreSQL trigger, not only by application code. Within one attempt, an answer can only move forward, from pending to streaming to success or failure, and a finished state is final. Only a new attempt may reset a row, and it must reset it to pending. Because the rule lives in the database, it also binds a future code path that forgets it, a one-off script, or someone at a `psql` prompt.
+
+The server retries a provider call once, and only before the first token. Once tokens have reached the browser, a second attempt would be a different answer rather than the same request, so there is no automatic retry past that point. It never retries a 429, because asking a busy free model again immediately only spends the same quota.
+
+## Sharing without exposing IDs
+
+Threads are private by default. Sharing creates a random 256-bit token and stores only its SHA-256 hash. The public `/share/{token}` page is read-only and marked `noindex`. Unsharing revokes the link immediately, sharing again rotates it, and deleting a thread cascades through its turns, answers, votes and share record.
+
+## Measure, then optimize
+
+The first leaderboard loaded every voted turn and answer into Node and aggregated there. At 100,000 turns that meant transferring 160,003 rows and took about 1.6 seconds. Moving the aggregation into one SQL query reduced it to three rows and about 0.3 seconds. A cache was considered and rejected: the measured query was fast enough, and fresh rankings have value.
+
+The same approach applied to capacity. A dedicated load-test deployment with a deterministic mock provider measured the real Preview environment. It handled a three-lane turn correctly, but missed the chosen latency budget even at a single concurrent user, mostly in cold-start and request setup. The project records that as a measured limit and claims no higher capacity.
+
+## Testing and CI
+
+Unit tests cover request validation, stream reading, failure classification, vote rules, share tokens and telemetry. A separate database suite runs against a real PostgreSQL instance and tests answer-row claiming, the transition trigger, recording, voting, sharing and the leaderboard query.
+
+GitHub Actions runs formatting, linting, type-checking, unit tests, the build and the database suite. Database jobs start a fresh PostgreSQL service container and apply the committed migrations, so destructive tests never touch shared data.
+
+## Deployment
+
+GitHub Actions is the only deployment path. After CI passes, it builds one Vercel artifact from the exact verified commit, applies backward-compatible migrations to the staging database, deploys the artifact, and calls a protected health route that checks both the application and the database. A failed candidate leaves the previous working deployment in place.
+
+The public demo intentionally runs as a Vercel Preview with isolated staging services and development sign-in credentials. It is a demonstration environment, not a claim of production scale.
+
+## Trade-offs
+
+- Independent streams use more concurrent functions than one combined stream, but they keep partial success and make retry ownership clear.
+- Server-authoritative measurement adds database writes during streaming, but it is what makes the leaderboard trustworthy.
+- There is no queue and no cache, because no measured bottleneck justified either one yet.
+- Abandoned generations are cleaned up by age. A heartbeat or lease would be more precise, at the cost of more writes and more lifecycle state.
+- Conversation history is still assembled by the client. Rebuilding it on the server from stored turns would strengthen the trust boundary further.
+
+## Lessons learned
+
+The most useful question in this project was "who is allowed to decide this value?" Once the answer was "the server" for content and metrics, and "the database" for state transitions, a whole class of race conditions stopped being possible instead of merely unlikely.
+
+It also reinforced measuring before optimizing. The leaderboard fix came from a measurement, and the capacity report is honest about a limit rather than hiding it. Both are more convincing than an optimization added on a guess.
