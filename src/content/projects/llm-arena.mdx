@@ -22,6 +22,7 @@ highlights:
   - The server measures and stores every answer; the browser cannot submit results
   - A database trigger stops an old retry from overwriting a newer one
 repositoryUrl: https://github.com/Eliya25/llm-arena
+demoUrl: https://llm-arena-iota.vercel.app/
 seo:
   title: LLM Arena — Side-by-Side Model Comparison
   description: How LLM Arena streams three AI models in parallel, keeps answers and metrics server-authoritative, and makes retries safe with attempt-scoped database rules.
@@ -79,9 +80,9 @@ GitHub Actions runs formatting, linting, type-checking, unit tests, the build an
 
 ## Deployment
 
-GitHub Actions is the only deployment path. After CI passes, it builds one Vercel artifact from the exact verified commit, applies backward-compatible migrations to the staging database, deploys the artifact, and calls a protected health route that checks both the application and the database. A failed candidate leaves the previous working deployment in place.
+Vercel's Git integration builds every pull request as a preview and every merge to `main` as the live demo, while GitHub Actions runs the quality gates on the same commits. Migrations are kept backward compatible, so the running version keeps working while the database schema moves ahead of it.
 
-The public demo intentionally runs as a Vercel Preview with isolated staging services and development sign-in credentials. It is a demonstration environment, not a claim of production scale.
+The demo uses isolated staging services and development sign-in credentials. It is a demonstration environment, not a claim of production scale, and free models can be busy or rate limited at any moment.
 
 ## Trade-offs
 
