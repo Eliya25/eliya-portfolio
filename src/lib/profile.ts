@@ -29,6 +29,7 @@ export const profile: Profile = {
   email: "eliyacohen2019@gmail.com",
   githubUrl: "https://github.com/Eliya25",
   status: "Open to backend roles",
+  photo: { src: "/images/eliya.jpg", width: 640, height: 640 },
   experience: [
     "Design and develop backend services and APIs with an emphasis on maintainability and reliability.",
     "Help establish engineering practices and development processes for a newly formed team.",
