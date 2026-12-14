@@ -71,6 +71,11 @@ const legend: Owner[] = ["app", "postgres", "stripe", "waiting"];
 export function RequestTrace() {
   return (
     <figure className="trace" aria-labelledby="trace-caption">
+      <div className="trace-head" aria-hidden="true">
+        <span className="trace-head-dot" />
+        <span>trace</span>
+        <span className="trace-head-id">POST /checkout</span>
+      </div>
       <ol className="trace-spans">
         {spans.map((span, index) => (
           <li

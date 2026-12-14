@@ -4,6 +4,17 @@ type Profile = {
   email: string;
   githubUrl: string;
   linkedinUrl?: string;
+  /** One short line shown next to the portrait at the top of the home page. */
+  status: string;
+  /**
+   * A portrait in public/images. Until one is set, the home page shows a
+   * monogram in the same spot, so adding a photo needs no layout change.
+   */
+  photo?: {
+    src: string;
+    width: number;
+    height: number;
+  };
   experience: string[];
   education: {
     degree: string;
@@ -17,6 +28,7 @@ export const profile: Profile = {
   role: "Backend Engineer & Development Team Lead",
   email: "eliyacohen2019@gmail.com",
   githubUrl: "https://github.com/Eliya25",
+  status: "Open to backend roles",
   experience: [
     "Design and develop backend services and APIs with an emphasis on maintainability and reliability.",
     "Help establish engineering practices and development processes for a newly formed team.",
