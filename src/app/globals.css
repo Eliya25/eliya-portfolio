@@ -1340,7 +1340,6 @@ code {
     var(--sig-app),
     var(--sig-postgres),
     var(--sig-stripe),
-    transparent 70%,
     var(--sig-app)
   );
   mask:
